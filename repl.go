@@ -8,13 +8,20 @@ import (
 )
 
 func StartRepl() {
+	commands := GetCommands()
 	scanner := bufio.NewScanner(os.Stdin)
-
 	for true {
 		fmt.Print("Pokedex > ")
 		scanner.Scan()
 		input := cleanInput(scanner.Text())
-		fmt.Printf("Your command was: %s\n", input[0])
+		if command, ok := commands[input[0]]; ok {
+			e := command.callback()
+			if e != nil {
+				fmt.Printf("%s", e.Error())
+			}
+		} else {
+			fmt.Print("Unknown command")
+		}
 	}
 }
 
