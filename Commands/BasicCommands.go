@@ -1,4 +1,4 @@
-package main
+package Commands
 
 import (
 	"fmt"
@@ -10,12 +10,17 @@ func GetCommands() map[string]cliCommand {
 		"help": {
 			name:        "help",
 			description: "Displays a help message",
-			callback:    commandHelp,
+			Callback:    CommandHelp,
 		},
 		"exit": {
 			name:        "exit",
 			description: "Exit the Pokedex",
-			callback:    commandExit,
+			Callback:    CommandExit,
+		},
+		"map": {
+			name:        "map",
+			description: "Get location areas",
+			Callback:    GetMap,
 		},
 	}
 }
@@ -23,16 +28,21 @@ func GetCommands() map[string]cliCommand {
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
+	Callback    func(*Config) error
 }
 
-func commandExit() error {
+type Config struct {
+	next     *string
+	previous *string
+}
+
+func CommandExit(cfg *Config) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
 }
 
-func commandHelp() error {
+func CommandHelp(cfg *Config) error {
 	fmt.Print("Welcome to the Pokedex! \nUsage:\n\n")
 
 	for _, command := range GetCommands() {

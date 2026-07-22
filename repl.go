@@ -5,22 +5,24 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/Wizard-Wade/go-pokedex/Commands"
 )
 
-func StartRepl() {
-	commands := GetCommands()
+func StartRepl(cfg *Commands.Config) {
+	commands := Commands.GetCommands()
 	scanner := bufio.NewScanner(os.Stdin)
 	for true {
 		fmt.Print("Pokedex > ")
 		scanner.Scan()
 		input := cleanInput(scanner.Text())
 		if command, ok := commands[input[0]]; ok {
-			e := command.callback()
+			e := command.Callback(cfg)
 			if e != nil {
 				fmt.Printf("%s", e.Error())
 			}
 		} else {
-			fmt.Print("Unknown command")
+			fmt.Println("Unknown command")
 		}
 	}
 }
