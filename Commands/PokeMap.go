@@ -1,47 +1,57 @@
 package Commands
 
 import (
-	"encoding/json"
 	"fmt"
-	"io"
 	"log"
-	"net/http"
+
+	"github.com/Wizard-Wade/go-pokedex/internal/pokeapi"
+)
+
+const (
+	baseurl = "https://pokeapi.co/api/v2/location-area/"
 )
 
 func GetMap(cfg *Config) error {
-	res, err := http.Get("https://pokeapi.co/api/v2/location-area/")
+	url := baseurl
+
+	if cfg.next != nil {
+		url = *cfg.next
+	}
+
+	locations, err := pokeapi.GetLocations(&url)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	body, err := io.ReadAll(res.Body)
-	defer res.Body.Close()
-	if res.StatusCode > 299 {
-		log.Fatalf("Response failed with status code: %d and\nbody: %s\n", res.StatusCode, body)
-	}
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	locationsResp := RespLocation{}
-	err = json.Unmarshal(body, &locationsResp)
-
-	for _, response := range locationsResp.Results {
+	for _, response := range locations.Results {
 		fmt.Println(response.Name)
 	}
 
-	fmt.Println(locationsResp.Next)
-	fmt.Println(locationsResp.Previous)
+	cfg.next = locations.Next
+	cfg.previous = locations.Previous
 
 	return nil
 }
 
-type RespLocation struct {
-	Count    int     `json:"count"`
-	Next     *string `json:"next"`
-	Previous *string `json:"previous"`
-	Results  []struct {
-		Name string `json:"name"`
-		URL  string `json:"url"`
-	} `json:"results"`
+func GetPreviousMap(cfg *Config) error {
+	if cfg.previous == nil {
+		fmt.Println("you're on the first page")
+		return nil
+	}
+
+	url := *cfg.previous
+
+	locations, err := pokeapi.GetLocations(&url)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, response := range locations.Results {
+		fmt.Println(response.Name)
+	}
+
+	cfg.next = locations.Next
+	cfg.previous = locations.Previous
+
+	return nil
 }
