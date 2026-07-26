@@ -30,8 +30,3 @@ type cliCommand struct {
 	description string
 	Callback    func(*Config) error
 }
-
-type Config struct {
-	next     *string
-	previous *string
-}

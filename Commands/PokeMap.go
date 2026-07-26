@@ -1,6 +1,7 @@
 package Commands
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
 
@@ -18,9 +19,9 @@ func GetMap(cfg *Config) error {
 		url = *cfg.next
 	}
 
-	locations, err := pokeapi.GetLocations(&url)
+	locations, err := cfg.PokeApiClient.GetLocations(&url)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	for _, response := range locations.Results {
@@ -41,9 +42,19 @@ func GetPreviousMap(cfg *Config) error {
 
 	url := *cfg.previous
 
-	locations, err := pokeapi.GetLocations(&url)
-	if err != nil {
-		log.Fatal(err)
+	var locations pokeapi.RespLocation
+
+	if data, ok := cfg.PokeApiClient.Cache.Get(url); ok {
+		if err := json.Unmarshal(data, &locations); err != nil {
+			return err
+		}
+		cfg.PokeApiClient.Cache.Add(url, data)
+	} else {
+		newlocations, err := cfg.PokeApiClient.GetLocations(&url)
+		if err != nil {
+			log.Fatal(err)
+		}
+		locations = newlocations
 	}
 
 	for _, response := range locations.Results {

@@ -1,6 +1,8 @@
 package Commands
 
-import "fmt"
+import (
+	"fmt"
+)
 
 func CommandHelp(cfg *Config) error {
 	fmt.Print("Welcome to the Pokedex! \nUsage:\n\n")
