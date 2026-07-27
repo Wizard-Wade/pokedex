@@ -17,7 +17,7 @@ func StartRepl(cfg *Commands.Config) {
 		scanner.Scan()
 		input := cleanInput(scanner.Text())
 		if command, ok := commands[input[0]]; ok {
-			e := command.Callback(cfg)
+			e := command.Callback(input[1:], cfg)
 			if e != nil {
 				fmt.Printf("%s", e.Error())
 			}

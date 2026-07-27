@@ -12,7 +12,7 @@ const (
 	baseurl = "https://pokeapi.co/api/v2/location-area/"
 )
 
-func GetMap(cfg *Config) error {
+func GetMap(args []string, cfg *Config) error {
 	url := baseurl
 
 	if cfg.next != nil {
@@ -34,7 +34,7 @@ func GetMap(cfg *Config) error {
 	return nil
 }
 
-func GetPreviousMap(cfg *Config) error {
+func GetPreviousMap(args []string, cfg *Config) error {
 	if cfg.previous == nil {
 		fmt.Println("you're on the first page")
 		return nil

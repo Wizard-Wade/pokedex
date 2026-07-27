@@ -22,11 +22,16 @@ func GetCommands() map[string]cliCommand {
 			description: "Get previous page areas",
 			Callback:    GetPreviousMap,
 		},
+		"explore": {
+			name:        "explore",
+			description: "get a list of all the pokemon that can be encountered in a location",
+			Callback:    ExploreLocation,
+		},
 	}
 }
 
 type cliCommand struct {
 	name        string
 	description string
-	Callback    func(*Config) error
+	Callback    func([]string, *Config) error
 }
