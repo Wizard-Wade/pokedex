@@ -1,25 +1,26 @@
 package Commands
 
 import (
-	"encoding/json"
 	"fmt"
-	"log"
-
-	"github.com/Wizard-Wade/go-pokedex/internal/pokeapi"
 )
 
 const (
 	baseurl = "https://pokeapi.co/api/v2/location-area/"
 )
 
-func GetMap(args []string, cfg *Config) error {
+func GetMap(cfg *Config, args ...string) error {
 	url := baseurl
 
 	if cfg.next != nil {
 		url = *cfg.next
 	}
 
-	locations, err := cfg.PokeApiClient.GetLocations(&url)
+	data, err := cfg.PokeApiClient.GetLocations(&url)
+	if err != nil {
+		return err
+	}
+
+	locations, err := cfg.PokeApiClient.UnpackLocations(data)
 	if err != nil {
 		return err
 	}
@@ -34,7 +35,7 @@ func GetMap(args []string, cfg *Config) error {
 	return nil
 }
 
-func GetPreviousMap(args []string, cfg *Config) error {
+func GetPreviousMap(cfg *Config, args ...string) error {
 	if cfg.previous == nil {
 		fmt.Println("you're on the first page")
 		return nil
@@ -42,19 +43,14 @@ func GetPreviousMap(args []string, cfg *Config) error {
 
 	url := *cfg.previous
 
-	var locations pokeapi.RespLocation
+	data, err := cfg.PokeApiClient.GetLocations(&url)
+	if err != nil {
+		return err
+	}
 
-	if data, ok := cfg.PokeApiClient.Cache.Get(url); ok {
-		if err := json.Unmarshal(data, &locations); err != nil {
-			return err
-		}
-		cfg.PokeApiClient.Cache.Add(url, data)
-	} else {
-		newlocations, err := cfg.PokeApiClient.GetLocations(&url)
-		if err != nil {
-			log.Fatal(err)
-		}
-		locations = newlocations
+	locations, err := cfg.PokeApiClient.UnpackLocations(data)
+	if err != nil {
+		return err
 	}
 
 	for _, response := range locations.Results {

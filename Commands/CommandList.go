@@ -33,5 +33,5 @@ func GetCommands() map[string]cliCommand {
 type cliCommand struct {
 	name        string
 	description string
-	Callback    func([]string, *Config) error
+	Callback    func(*Config, ...string) error
 }
