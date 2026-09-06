@@ -5,22 +5,17 @@ import (
 )
 
 const (
-	baseurl = "https://pokeapi.co/api/v2/location-area/"
+	locationBaseUrl = "https://pokeapi.co/api/v2/location-area/"
 )
 
 func GetMap(cfg *Config, args ...string) error {
-	url := baseurl
+	url := locationBaseUrl
 
 	if cfg.next != nil {
 		url = *cfg.next
 	}
 
-	data, err := cfg.PokeApiClient.GetLocations(&url)
-	if err != nil {
-		return err
-	}
-
-	locations, err := cfg.PokeApiClient.UnpackLocations(data)
+	locations, err := cfg.PokeApiClient.GetLocationList(&url)
 	if err != nil {
 		return err
 	}
@@ -43,12 +38,7 @@ func GetPreviousMap(cfg *Config, args ...string) error {
 
 	url := *cfg.previous
 
-	data, err := cfg.PokeApiClient.GetLocations(&url)
-	if err != nil {
-		return err
-	}
-
-	locations, err := cfg.PokeApiClient.UnpackLocations(data)
+	locations, err := cfg.PokeApiClient.GetLocationList(&url)
 	if err != nil {
 		return err
 	}

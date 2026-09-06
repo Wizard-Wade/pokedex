@@ -5,19 +5,14 @@ import (
 )
 
 func ExploreLocation(cfg *Config, args ...string) error {
-	url := baseurl
+	url := locationBaseUrl
 
 	if len(args) == 0 {
 		return nil
 	}
 	url += args[0]
 
-	data, err := cfg.PokeApiClient.GetLocations(&url)
-	if err != nil {
-		return err
-	}
-
-	details, err := cfg.PokeApiClient.GetLocationDetails(data)
+	details, err := cfg.PokeApiClient.GetLocationDetails(&url)
 	if err != nil {
 		return err
 	}

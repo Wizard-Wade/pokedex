@@ -8,4 +8,5 @@ type Config struct {
 	PokeApiClient pokeapi.Client
 	next          *string
 	previous      *string
+	Pokebank      map[string]bool
 }

@@ -44,17 +44,14 @@ func (c *Cache) Get(key string) ([]byte, bool) {
 
 	value, found := c.cacheEntry[key]
 	if !found {
-		fmt.Printf("Could not find %s\nPokedex > ", key)
 		return nil, false
 	}
-
-	fmt.Print("Found Data in Cache\nPokedex > ")
 	return value.data, true
 }
 
 func (c *Cache) reapLoop(interval time.Duration) {
 	ticker := time.NewTicker(interval)
-	fmt.Print("Starting reapLoop \n")
+	fmt.Print("Initializing Pokedex. Type HELP for list of commands. \n")
 	go func() {
 		for range ticker.C {
 			fmt.Print("Running ReapLoop \nPokedex > ")

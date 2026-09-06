@@ -10,6 +10,7 @@ import (
 func main() {
 	cfg := &Commands.Config{
 		PokeApiClient: pokeapi.NewClient(5*time.Second, 5*time.Minute),
+		Pokebank:      make(map[string]bool),
 	}
 	StartRepl(cfg)
 }

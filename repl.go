@@ -15,6 +15,9 @@ func StartRepl(cfg *Commands.Config) {
 	for true {
 		fmt.Print("Pokedex > ")
 		scanner.Scan()
+		if scanner.Err() != nil {
+			fmt.Printf("scanner returned Error: %s\n", scanner.Err().Error())
+		}
 		input := cleanInput(scanner.Text())
 
 		commandName := input[0]

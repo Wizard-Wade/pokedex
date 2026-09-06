@@ -2,36 +2,9 @@ package pokeapi
 
 import (
 	"encoding/json"
-	"fmt"
-	"io"
 )
 
-func (c *Client) GetLocations(pageUrl *string) ([]byte, error) {
-	if data, ok := c.Cache.Get(*pageUrl); ok {
-		return data, nil
-	}
-
-	res, err := c.Client.Get(*pageUrl)
-	if err != nil {
-		return make([]byte, 0), err
-	}
-
-	body, err := io.ReadAll(res.Body)
-	defer res.Body.Close()
-	if res.StatusCode > 299 {
-		err := fmt.Errorf("Response failed with status code: %d and\nbody: %s\n", res.StatusCode, body)
-		return make([]byte, 0), err
-	}
-	if err != nil {
-		return make([]byte, 0), err
-	}
-
-	c.Cache.Add(*pageUrl, body)
-
-	return body, nil
-}
-
-func (c *Client) UnpackLocations(data []byte) (RespLocation, error) {
+func unpackLocations(data []byte) (RespLocation, error) {
 
 	locationsResp := RespLocation{}
 	err := json.Unmarshal(data, &locationsResp)
@@ -42,8 +15,33 @@ func (c *Client) UnpackLocations(data []byte) (RespLocation, error) {
 	return locationsResp, nil
 }
 
-func (c *Client) GetLocationDetails(data []byte) (RespAreaData, error) {
+func (c *Client) GetLocationList(pageUrl *string) (RespLocation, error) {
+	data, err := c.Get(pageUrl)
+	if err != nil {
+		return RespLocation{}, err
+	}
 
+	locations, err := unpackLocations(data)
+	if err != nil {
+		return RespLocation{}, err
+	}
+	return locations, nil
+}
+
+func (c *Client) GetLocationDetails(pageUrl *string) (RespAreaData, error) {
+	data, err := c.Get(pageUrl)
+	if err != nil {
+		return RespAreaData{}, err
+	}
+
+	locationDetails, err := unpackLocationDetails(data)
+	if err != nil {
+		return RespAreaData{}, err
+	}
+	return locationDetails, nil
+}
+
+func unpackLocationDetails(data []byte) (RespAreaData, error) {
 	areaResp := RespAreaData{}
 	err := json.Unmarshal(data, &areaResp)
 	if err != nil {
