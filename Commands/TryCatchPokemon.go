@@ -26,7 +26,7 @@ func TryCatchPokemon(cfg *Config, args ...string) error {
 		fmt.Printf("Success! %s captured!\n", targetPokemon)
 		cfg.Pokebank[strings.ToLower(targetPokemon)] = true
 	} else {
-		fmt.Printf("%s, escaped!/n", targetPokemon)
+		fmt.Printf("%s, escaped!\n", targetPokemon)
 	}
 
 	return nil
