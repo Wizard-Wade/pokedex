@@ -23,19 +23,24 @@ func GetCommands() map[string]cliCommand {
 			Callback:    GetPreviousMap,
 		},
 		"explore": {
-			name:        "explore",
+			name:        "explore <location name>",
 			description: "get a list of all the pokemon that can be encountered in a location",
 			Callback:    ExploreLocation,
 		},
 		"catch": {
-			name:        "catch",
+			name:        "catch <pokemon name>",
 			description: "catch a given pokemon",
 			Callback:    TryCatchPokemon,
 		},
 		"inspect": {
-			name:        "inspect",
+			name:        "inspect <pokemon name>",
 			description: "inspect the stats of a caught pokemon",
 			Callback:    InspectPokemon,
+		},
+		"pokedex": {
+			name:        "pokedex",
+			description: "view list of all captured pokemon",
+			Callback:    ViewPokedex,
 		},
 	}
 }
